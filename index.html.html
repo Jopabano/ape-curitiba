@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário — Apê em Curitiba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe4; --paper-2:#ece3d2; --card:#fbf8f0;
+    --ink:#221d16; --muted:#6f6555; --line:#dccfb6;
+    --clay:#bf4d2f; --clay-deep:#8f3a23; --sage:#5d6b50; --sage-soft:#e6ebdc;
+    --blue:#4a6275; --blue-soft:#e1e7ec; --gray-soft:#e9e2d3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Hanken Grotesk',sans-serif;
+    line-height:1.5;
+    padding-bottom:90px;
+    background-image:radial-gradient(circle at 12% 8%, rgba(191,77,47,.05), transparent 38%),
+                     radial-gradient(circle at 88% 92%, rgba(93,107,80,.06), transparent 42%);
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px}
+
+  header{padding:34px 0 18px;text-align:center}
+  .kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--clay);font-weight:700;margin-bottom:10px}
+  h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1.02;letter-spacing:-.01em}
+  h1 em{font-style:italic;font-weight:500;color:var(--clay-deep)}
+  .sub{color:var(--muted);font-size:14.5px;margin-top:12px;max-width:440px;margin-left:auto;margin-right:auto}
+
+  /* person tabs */
+  .tabs{position:sticky;top:0;z-index:20;background:var(--paper);padding:12px 0 10px;
+        margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .tabs-inner{display:flex;gap:6px;background:var(--paper-2);padding:5px;border-radius:14px}
+  .tab{flex:1;border:none;background:transparent;font-family:inherit;font-weight:700;
+       font-size:14px;color:var(--muted);padding:10px 6px;border-radius:10px;cursor:pointer;
+       transition:.18s;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .tab .cnt{font-size:10.5px;font-weight:600;opacity:.7;letter-spacing:.02em}
+  .tab.active{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(120,90,40,.12)}
+  .tab.active[data-p="joao"]{color:var(--blue)}
+  .tab.active[data-p="majoi"]{color:var(--clay-deep)}
+
+  .panel{display:none;padding-top:10px}
+  .panel.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .cat{margin-top:24px}
+  .cat-h{font-family:'Fraunces',serif;font-size:20px;font-weight:600;letter-spacing:-.01em;
+         display:flex;align-items:center;gap:9px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+
+  .item{padding:16px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:none}
+  .q{font-weight:600;font-size:15.5px;margin-bottom:3px}
+  .help{font-size:12.5px;color:var(--muted);margin-bottom:11px;font-style:italic}
+  .help-inline{margin-bottom:11px}
+
+  .scale{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+  .opt{border:1.5px solid var(--line);background:var(--card);color:var(--muted);
+       font-family:inherit;font-weight:600;font-size:13px;padding:11px 8px;border-radius:11px;
+       cursor:pointer;transition:.15s;text-align:center;line-height:1.2}
+  .opt:active{transform:scale(.97)}
+  .opt[data-v="elim"].on{background:var(--clay);border-color:var(--clay);color:#fff;box-shadow:0 3px 10px rgba(191,77,47,.3)}
+  .opt[data-v="muito"].on{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:0 3px 10px rgba(93,107,80,.28)}
+  .opt[data-v="legal"].on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .opt[data-v="ind"].on{background:#a59madd;border-color:var(--muted);color:#fff;background:var(--muted)}
+
+  .choice{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .choice .opt{flex:1 1 calc(50% - 4px)}
+  .choice .opt.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+  input[type=text]{width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;margin-top:4px}
+  input[type=text]:focus{outline:none;border-color:var(--clay)}
+  input::placeholder{color:#b3a890}
+
+  /* comparison */
+  #compare .lead{font-size:14px;color:var(--muted);margin:6px 0 18px}
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:8px}
+  .summary h3{font-family:'Fraunces',serif;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .summary.agree h3{color:var(--sage)}
+  .summary.diverge h3{color:var(--clay-deep)}
+  .summary ul{list-style:none}
+  .summary li{font-size:14px;padding:7px 0;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:flex-start}
+  .summary li:first-child{border-top:none}
+  .summary li b{font-weight:600}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+  .tag.j{background:var(--blue-soft);color:var(--blue)}
+  .tag.m{background:#f6dfd6;color:var(--clay-deep)}
+  .empty{font-size:13.5px;color:var(--muted);font-style:italic}
+
+  .crow{padding:13px 0;border-bottom:1px solid var(--line)}
+  .crow:last-child{border-bottom:none}
+  .crow .cq{font-weight:600;font-size:14.5px;margin-bottom:8px}
+  .crow .vals{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:20px;border:1px solid var(--line)}
+  .pill .who{font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin-right:5px}
+  .pill.txt{flex:1 1 100%;background:var(--card)}
+  .badge-div{display:inline-block;font-size:11px;font-weight:700;color:var(--clay);margin-left:6px}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 0 10px}
+  .reset{margin-top:14px;background:none;border:1px solid var(--line);color:var(--muted);
+    font-family:inherit;font-size:12px;font-weight:600;padding:8px 16px;border-radius:20px;cursor:pointer}
+
+  .share{max-width:640px;margin:34px auto 0;padding:20px 18px;
+         background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .share>h3{font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin-bottom:6px}
+  .share-help{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .share-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .sbtn{flex:1 1 auto;font-family:inherit;font-weight:700;font-size:13.5px;padding:12px 14px;border-radius:12px;
+        border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+  .sbtn:active{transform:scale(.98)}
+  .sbtn.primary{background:var(--clay);border-color:var(--clay);color:#fff}
+  .share-box{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .share-box label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:7px}
+  .share-box textarea{width:100%;font-family:ui-monospace,monospace;font-size:12px;border:1.5px solid var(--line);
+        border-radius:10px;padding:10px;resize:vertical;background:var(--paper);color:var(--ink);margin-bottom:10px;word-break:break-all}
+  .share-box textarea:focus{outline:none;border-color:var(--clay)}
+  .imp-msg{font-size:13px;font-weight:600;margin-top:4px}
+  .imp-msg.ok{color:var(--sage)} .imp-msg.err{color:var(--clay-deep)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Curitiba · sem pressa</div>
+    <h1>O apê <em>certo</em><br>pros dois</h1>
+    <p class="sub">Cada um responde no seu lado, com sinceridade. No fim, a aba <b>Comparar</b> mostra o que é inegociável pra ambos e onde vale uma conversa.</p>
+  </header>
+</div>
+
+<div class="tabs">
+  <div class="wrap">
+    <div class="tabs-inner">
+      <button class="tab active" data-p="joao">João<span class="cnt" id="cnt-joao"></span></button>
+      <button class="tab" data-p="majoi">Majoí<span class="cnt" id="cnt-majoi"></span></button>
+      <button class="tab" data-p="compare">Comparar<span class="cnt">lado a lado</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="panel active" id="panel-joao"></div>
+  <div class="panel" id="panel-majoi"></div>
+  <div class="panel" id="compare">
+    <p class="lead">Atualiza conforme vocês preenchem. As divergências não são problema — são só os pontos pra alinhar.</p>
+    <div id="compare-body"></div>
+  </div>
+  <footer>
+    Respostas salvas neste aparelho automaticamente.
+    <br><button class="reset" id="resetBtn">Limpar tudo</button>
+  </footer>
+</div>
+
+<div class="share">
+  <h3>🔗 Juntar as respostas dos dois</h3>
+  <p class="share-help">Estão em cidades diferentes? Cada um preenche no seu aparelho, gera o código e manda pro outro pelo WhatsApp. Quem importar passa a ver tudo na aba <b>Comparar</b>.</p>
+  <div class="share-actions">
+    <button class="sbtn primary" id="expBtn">📤 Gerar meu código</button>
+    <button class="sbtn" id="impToggle">📥 Colar código recebido</button>
+  </div>
+  <div id="expArea" class="share-box" style="display:none">
+    <label>Copie e mande pro seu par:</label>
+    <textarea id="expText" readonly rows="3"></textarea>
+    <button class="sbtn primary" id="copyBtn">Copiar código</button>
+  </div>
+  <div id="impArea" class="share-box" style="display:none">
+    <label>Cole aqui o código que você recebeu:</label>
+    <textarea id="impText" rows="3" placeholder="APE1:..."></textarea>
+    <button class="sbtn primary" id="impBtn">Importar respostas</button>
+    <div id="impMsg" class="imp-msg"></div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  { h:"💰 Dinheiro", items:[
+    {id:"aluguel_max", t:"text", q:"Aluguel máximo (R$)", help:"só o aluguel, sem condomínio", ph:"ex: 4000"},
+    {id:"custo_total", t:"text", q:"Teto de custo TOTAL (R$)", help:"aluguel + condomínio + IPTU somados", ph:"ex: 5500"},
+    {id:"cond_baixo", t:"scale", q:"Condomínio baixo é prioridade"},
+  ]},
+  { h:"📍 Localização & prédio", items:[
+    {id:"bairros", t:"text", q:"Bairros que quer (ou quer evitar)", ph:"ex: Água Verde, Batel..."},
+    {id:"predio_novo", t:"scale", q:"Prédio novo / recente"},
+    {id:"portaria", t:"scale", q:"Portaria 24h / segurança"},
+    {id:"lazer", t:"scale", q:"Lazer no condomínio", help:"academia, coworking, salão, etc."},
+    {id:"silencio", t:"scale", q:"Silêncio (longe de avenida e bar)"},
+    {id:"andar_alto", t:"scale", q:"Andar alto / vista"},
+  ]},
+  { h:"🏠 Espaços", items:[
+    {id:"comodos", t:"text", q:"Cômodos que precisa", help:"ex: 1 suíte + 1 quarto + 1 escritório", ph:"descreve aqui"},
+    {id:"escritorio", t:"scale", q:"Escritório em cômodo próprio", help:"e não um quarto adaptado"},
+    {id:"metragem", t:"text", q:"Metragem mínima confortável (m²)", ph:"ex: 90"},
+    {id:"sacada", t:"scale", q:"Sacada"},
+    {id:"gourmet", t:"scale", q:"Churrasqueira / espaço gourmet"},
+    {id:"servico", t:"scale", q:"Área de serviço/lavanderia separada"},
+  ]},
+  { h:"🚿 Acabamento & conforto", items:[
+    {id:"banheiros", t:"text", q:"Nº mínimo de banheiros", ph:"ex: 2"},
+    {id:"banh_atual", t:"scale", q:"Banheiro atual / nada datado"},
+    {id:"gas", t:"scale", q:"Chuveiro / aquecimento a gás"},
+    {id:"planejados", t:"scale", q:"Móveis planejados (cozinha e quartos)"},
+    {id:"sol", t:"scale", q:"Boa orientação solar", help:"sol da manhã / face norte — chave pelo frio e umidade de CWB"},
+    {id:"termico", t:"scale", q:"Bom isolamento térmico", help:"janelas vedadas, sem frestas"},
+  ]},
+  { h:"🚗 Garagem", items:[
+    {id:"vagas", t:"text", q:"Quantas vagas quer", ph:"ex: 2"},
+    {id:"coberta", t:"scale", q:"Vaga coberta"},
+    {id:"livre", t:"scale", q:"Vaga livre (não presa)"},
+  ]},
+  { h:"🐾 Logística", items:[
+    {id:"pet", t:"text", q:"Pet? (qual / planos)", ph:"ex: temos um gato"},
+    {id:"mobilia", t:"choice", q:"Mobília", opts:["Vazio","Semimobiliado","Mobiliado","Tanto faz"]},
+    {id:"garantia", t:"text", q:"Garantia que conseguimos dar", help:"fiador, seguro-fiança, caução...", ph:"o que dá pra oferecer"},
+  ]},
+  { h:"❤️ Pessoal", items:[
+    {id:"amo", t:"text", q:"O que você AMARIA num apê", help:"o sonho, mesmo que improvável", ph:"escreve à vontade"},
+    {id:"rejeicao", t:"text", q:"O que te dá rejeição imediata", help:"o visceral mesmo 😄", ph:"ex: portas em arco"},
+  ]},
+];
+
+const SCALE = [
+  {v:"elim", label:"Eliminatório"},
+  {v:"muito", label:"Muito desejo"},
+  {v:"legal", label:"Seria legal"},
+  {v:"ind", label:"Indiferente"},
+];
+const SCALE_LABEL = {elim:"Eliminatório", muito:"Muito desejo", legal:"Seria legal", ind:"Indiferente"};
+
+let state = { joao:{}, majoi:{} };
+const STORE_KEY = "apt-questionnaire-v1";
+
+// storage: window.storage (dentro do Claude) -> localStorage (arquivo baixado) -> memória
+const store = {
+  async get(){
+    try{ if(window.storage){ const r=await window.storage.get(STORE_KEY,false); return r&&r.value?r.value:null; } }catch(e){}
+    try{ if(!window.storage && window.localStorage) return localStorage.getItem(STORE_KEY); }catch(e){}
+    return null;
+  },
+  async set(v){
+    try{ if(window.storage){ await window.storage.set(STORE_KEY,v,false); return; } }catch(e){}
+    try{ if(window.localStorage) localStorage.setItem(STORE_KEY,v); }catch(e){}
+  },
+  async clear(){
+    try{ if(window.storage){ await window.storage.delete(STORE_KEY,false); } }catch(e){}
+    try{ if(window.localStorage) localStorage.removeItem(STORE_KEY); }catch(e){}
+  }
+};
+
+async function load(){
+  const v = await store.get();
+  if(v){ try{ const p=JSON.parse(v); state={joao:p.joao||{}, majoi:p.majoi||{}}; }catch(e){} }
+}
+async function save(){ await store.set(JSON.stringify(state)); }
+
+// códigos de compartilhamento (funciona com acentos)
+function enc(obj){ return "APE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function dec(str){ let s=str.trim(); if(s.indexOf("APE1:")===0) s=s.slice(5); return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+function exportCode(){ return enc(state); }
+function importCode(str){
+  const obj=dec(str);
+  ["joao","majoi"].forEach(p=>{
+    if(obj[p]) Object.keys(obj[p]).forEach(k=>{
+      const val=obj[p][k];
+      if(val!==undefined && val!=="") state[p][k]=val;
+    });
+  });
+}
+
+function buildForm(person){
+  const wrap = document.getElementById("panel-"+person);
+  wrap.innerHTML = "";
+  CATS.forEach(cat=>{
+    const c = document.createElement("div"); c.className="cat";
+    const h = document.createElement("div"); h.className="cat-h"; h.textContent=cat.h;
+    c.appendChild(h);
+    cat.items.forEach(it=>{
+      const box = document.createElement("div"); box.className="item";
+      const q = document.createElement("div"); q.className="q"; q.textContent=it.q; box.appendChild(q);
+      if(it.help){ const hp=document.createElement("div"); hp.className="help"; hp.textContent=it.help; box.appendChild(hp); }
+      const cur = state[person][it.id];
+
+      if(it.t==="scale" || it.t==="choice"){
+        const opts = it.t==="scale" ? SCALE.map(s=>({v:s.v,label:s.label})) : it.opts.map(o=>({v:o,label:o}));
+        const grid = document.createElement("div"); grid.className = it.t==="scale"?"scale":"choice";
+        opts.forEach(o=>{
+          const b=document.createElement("button");
+          b.className="opt"; b.dataset.v=o.v; b.textContent=o.label;
+          if(cur===o.v) b.classList.add("on");
+          b.addEventListener("click",()=>{
+            const already = state[person][it.id]===o.v;
+            state[person][it.id] = already ? undefined : o.v;
+            grid.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));
+            if(!already) b.classList.add("on");
+            save(); updateCounts();
+          });
+          grid.appendChild(b);
+        });
+        box.appendChild(grid);
+      } else {
+        const inp=document.createElement("input"); inp.type="text"; inp.placeholder=it.ph||"";
+        inp.value = cur||"";
+        inp.addEventListener("input",()=>{ state[person][it.id]=inp.value; save(); updateCounts(); });
+        box.appendChild(inp);
+      }
+      c.appendChild(box);
+    });
+    wrap.appendChild(c);
+  });
+}
+
+function countAnswered(person){
+  let total=0, done=0;
+  CATS.forEach(c=>c.items.forEach(it=>{
+    total++;
+    const v=state[person][it.id];
+    if(v!==undefined && v!=="") done++;
+  }));
+  return {done,total};
+}
+function updateCounts(){
+  ["joao","majoi"].forEach(p=>{
+    const {done,total}=countAnswered(p);
+    document.getElementById("cnt-"+p).textContent = done+"/"+total;
+  });
+}
+
+function buildCompare(){
+  const body=document.getElementById("compare-body");
+  body.innerHTML="";
+
+  // shared deal-breakers + divergences (scale items only)
+  const shared=[], diverge=[];
+  CATS.forEach(c=>c.items.forEach(it=>{
+    if(it.t!=="scale") return;
+    const j=state.joao[it.id], m=state.majoi[it.id];
+    if(j==="elim" && m==="elim") shared.push(it.q);
+    const rank={elim:3,muito:2,legal:1,ind:0,undefined:0};
+    if(j&&m && Math.abs((rank[j]||0)-(rank[m]||0))>=2) diverge.push({q:it.q,j,m});
+  }));
+
+  const s1=document.createElement("div"); s1.className="summary agree";
+  s1.innerHTML="<h3>✓ Inegociáveis em comum</h3>"+
+    (shared.length? "<ul>"+shared.map(x=>"<li><b>"+x+"</b></li>").join("")+"</ul>"
+     : "<div class='empty'>Nenhum ainda — marquem os \"Eliminatório\" de cada um.</div>");
+  body.appendChild(s1);
+
+  const s2=document.createElement("div"); s2.className="summary diverge";
+  s2.innerHTML="<h3>⚖︎ Vale conversar</h3>"+
+    (diverge.length? "<ul>"+diverge.map(d=>"<li><b>"+d.q+"</b><span class='tag j'>J: "+SCALE_LABEL[d.j]+"</span><span class='tag m'>M: "+SCALE_LABEL[d.m]+"</span></li>").join("")+"</ul>"
+     : "<div class='empty'>Sem grandes divergências por enquanto. 🤝</div>");
+  body.appendChild(s2);
+
+  // full side-by-side
+  const full=document.createElement("div"); full.className="cat";
+  full.innerHTML="<div class='cat-h'>📋 Tudo, lado a lado</div>";
+  CATS.forEach(c=>{
+    c.items.forEach(it=>{
+      const j=state.joao[it.id], m=state.majoi[it.id];
+      if((j===undefined||j==="") && (m===undefined||m==="")) return;
+      const row=document.createElement("div"); row.className="crow";
+      const isScale = it.t==="scale";
+      const jl = isScale ? (SCALE_LABEL[j]||"—") : (j||"—");
+      const ml = isScale ? (SCALE_LABEL[m]||"—") : (m||"—");
+      let div="";
+      if(isScale && j&&m){ const rank={elim:3,muito:2,legal:1,ind:0}; if(Math.abs(rank[j]-rank[m])>=2) div="<span class='badge-div'>↔ diferente</span>"; }
+      row.innerHTML="<div class='cq'>"+it.q+div+"</div>"+
+        "<div class='vals'>"+
+          "<span class='pill"+(it.t==='text'?' txt':'')+"'><span class='who'>João</span>"+jl+"</span>"+
+          "<span class='pill"+(it.t==='text'?' txt':'')+"'><span class='who'>Majoí</span>"+ml+"</span>"+
+        "</div>";
+      full.appendChild(row);
+    });
+  });
+  if(full.children.length>1) body.appendChild(full);
+}
+
+// tab switching
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    const p=t.dataset.p;
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    if(p==="compare"){ buildCompare(); document.getElementById("compare").classList.add("active"); }
+    else { document.getElementById("panel-"+p).classList.add("active"); }
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+document.getElementById("resetBtn").addEventListener("click",async()=>{
+  if(!confirm("Apagar todas as respostas dos dois?")) return;
+  state={joao:{},majoi:{}};
+  await store.clear();
+  buildForm("joao"); buildForm("majoi"); updateCounts(); buildCompare();
+});
+
+// compartilhamento entre aparelhos
+const $=id=>document.getElementById(id);
+$("expBtn").addEventListener("click",()=>{
+  $("expText").value=exportCode();
+  $("expArea").style.display="block"; $("impArea").style.display="none";
+  $("expArea").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("impToggle").addEventListener("click",()=>{
+  $("impArea").style.display="block"; $("expArea").style.display="none";
+  $("impArea").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("copyBtn").addEventListener("click",async()=>{
+  const t=$("expText");
+  try{ await navigator.clipboard.writeText(t.value); }
+  catch(e){ t.select(); try{document.execCommand("copy");}catch(_){} }
+  $("copyBtn").textContent="Copiado! ✓";
+  setTimeout(()=>$("copyBtn").textContent="Copiar código",1800);
+});
+$("impBtn").addEventListener("click",async()=>{
+  const msg=$("impMsg"), code=$("impText").value;
+  if(!code.trim()){ msg.className="imp-msg err"; msg.textContent="Cola o código primeiro."; return; }
+  try{
+    importCode(code); await save();
+    buildForm("joao"); buildForm("majoi"); updateCounts();
+    msg.className="imp-msg ok"; msg.textContent="Importado! Abre a aba Comparar pra ver os dois. 🎉";
+    $("impText").value="";
+  }catch(e){ msg.className="imp-msg err"; msg.textContent="Código inválido — confere se copiou ele inteiro."; }
+});
+
+(async function init(){
+  await load();
+  buildForm("joao");
+  buildForm("majoi");
+  updateCounts();
+})();
+</script>
+</body>
+</html>
